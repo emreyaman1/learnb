@@ -8,7 +8,13 @@ Türkçe konuşanlar için yazıyla çalışan, kişisel bir İngilizce ve Alman
 - Her dilde A1'den C2'ye 120 ders, C2'ye kadar ölçen seviye testi
 - Seçmeli, boşluk doldurma, cümle kurma, eşleştirme, okuma, çeviri ve kendi cümleni yazma alıştırmaları
 - Hataların kırmızı kalemle düzeltilir; kelimeler ve hatalar defterde birikir
-- Konulara göre serbest sohbet
+- Konulara göre serbest sohbet; mühendislik ve iş senaryoları (mülakat, stand-up, hata anlatma, tasarım savunma, teknik e-posta) ayrı grupta
+- Odak alanı (genel, mühendislik, akademik): yeni dersler, okuma parçaları ve sohbet seçilen alana göre yazılır
+- Sesli okuma ("Dinle" ve "Yavaş" düğmeleri), mikrofonla konuşarak yazma ve dinleyip yazma (dikte) alıştırması; hepsi tarayıcının kendi ses motorunu kullanır, desteklemeyen tarayıcıda gizlenir
+- Hata defteri kapalı döngü: "Hatalarımı çalıştır" ile doğru cümleyi yazarak tekrar; art arda 2 doğru cevap hatayı listeden düşürür; son hatalar yeni derslere ve sohbete ipucu olarak verilir
+- Kelime tekrarı aktif hatırlama: düşük kutuda kart, yüksek kutuda boşluk doldurma ya da Türkçeden yazma; sohbette günün 3 hedef kelimesi
+- B1 ve üstünde sorular hedef dilde, daha çok üretme alıştırması; doğru ama sade cevaplara B2/C1 düzeyinde "daha doğal" öneri
+- "Kendi metninle çalış": yapıştırdığın metinden 5 dakikalık mini ders (okuma kartı, anahtar kelimeler, alıştırmalar)
 - Almancada ä, ö, ü, ß yerine ae, oe, ue, ss yazmak hata sayılmaz (Türkçe klavyede bu harfler yok)
 
 ## Kullanım
