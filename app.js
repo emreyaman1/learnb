@@ -309,6 +309,8 @@
   // "flash-lite" modelle, ders yazmak en yeni "flash" modelle yapılır; ikisi de az düşünecek şekilde ayarlanır.
   // Herkes Mia'yı Learnb'nin aracı sunucusu üzerinden kullanır (relay/ klasörü); kullanıcı hiçbir şey kurmaz.
   // Sunucu, sahibinin Google anahtarını kendisinde saklar; anahtar bu sayfaya hiç gelmez.
+  /* Her yayında sw.js'teki CACHE numarasıyla birlikte artırılır; ayarların en altında görünür. */
+  const VERSION = { no: 9, date: '18 Aralık 2026' };
   const RELAY = 'https://learnb-relay.yemreyaman1.workers.dev/v1beta/';
   const G = { fast: '', smart: '', models: [] };
   function loadKeys() {
@@ -2170,6 +2172,7 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
           : '<section><h3>Kayıt</h3><p class="hint">İlerlemen bu cihazda kendiliğinden kaydedilir ve yedeklenir; senin bir şey yapmana gerek yok. Tarayıcı ayarlarından "site verilerini sil" dersen ilerlemen de silinir.</p></section>'}
         ${P.inViewer ? `<section><h3>İzinler</h3><p class="hint">Mia'nın ders hazırlaması ve cevaplarını kontrol etmesi için bu sayfanın Claude hesabını kullanmasına izin vermen gerekiyor. Bu, Claude kullanım limitinden harcar.</p><button class="btn ghost" type="button" data-x="perms">İzinleri yönet</button></section>` : ''}
         <section><h3>Sıfırla</h3><div id="reset-area"><button class="btn ghost danger" type="button" data-x="reset">${T.tr} ilerlemesini sil</button></div></section>
+        <p class="ver">Learnb sürüm ${VERSION.no} · ${VERSION.date}</p>
       </div>`;
     $$('[data-x=close]', el).forEach(b => b.onclick = closeSheet);
     $('[data-x=strict]', el).onchange = e => {
