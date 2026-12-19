@@ -160,14 +160,14 @@
   document.addEventListener('click', e => {
     const t = e.target;
     if (!t || !t.closest) return;
-    const tab = t.closest('#nav [data-tab]');
-    if (tab) return play('tab', ['home', 'chat', 'notes'].indexOf(tab.dataset.tab));
+    const act = t.closest('[data-act=lessons], [data-act=notes], [data-act=notes-mistakes], [data-act=chat]');
+    if (act) return play('tab', act.dataset.act === 'chat' ? 1 : act.dataset.act === 'lessons' ? 0 : 2);
     if (t.closest('.w') && !t.closest('#pop')) return play('pop');
     if (t.closest('[data-act=next]')) return play('next');
     if (t.closest('[data-act=settings], [data-act=lang], [data-act=lesson-menu]')) return play('open');
     if (t.closest('[data-x=close], .sheet-back')) return play('close');
     if (t.closest('[data-start]')) return play('start');
-    if (t.closest('[data-level], [data-lang], .seg button')) return play('pick');
+    if (t.closest('[data-level], [data-lang], [data-sub], [data-deck], .seg button')) return play('pick');
   });
   document.addEventListener('change', e => {
     const t = e.target;

@@ -146,6 +146,8 @@
     star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     slow: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
     mic: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'
   };
   const starsHtml = n => `<span class="stars" aria-label="${n} yıldız">${[1, 2, 3].map(k => `<span class="${k <= n ? '' : 'off'}">${ICON.star}</span>`).join('')}</span>`;
@@ -185,6 +187,26 @@
       if (run) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } else toast('Bu tarayıcıda konuşarak yazma çalışmıyor.');
     };
   }
+
+  // ---------- Kişiler ----------
+  // Sohbet konularının yüzleri; Mia aynı zamanda ana sayfada ve ders başlığında görünür
+  const face = (bg, inner, s) => `<svg class="ava" viewBox="0 0 64 64" width="${s}" height="${s}" style="background:${bg}" aria-hidden="true">${inner}</svg>`;
+  const bust = (skin, sh, cloth) => `<path d="M8 66c2-15 12-19 24-19s22 4 24 19z" fill="${cloth}"/><path d="M27 38h10v9c-2 4-8 4-10 0z" fill="${sh}"/><ellipse cx="32" cy="28" rx="12.5" ry="14.5" fill="${skin}"/>`;
+  const EYES = '<circle cx="27.5" cy="29" r="1.7" fill="#2A1A1A"/><circle cx="36.5" cy="29" r="1.7" fill="#2A1A1A"/><path d="M28 35.5c2 2.2 6 2.2 8 0" stroke="#2A1A1A" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  const FACE = {
+    mia: s => face('#FFC2AE', `<path d="M15 44C9 16 22 7 33 7s23 8 16 37c-4 4-8 1-8-4V22H23v18c0 5-4 8-8 4z" fill="#4A2320"/>${bust('#F6C3A4', '#E3A283', '#D92D3A')}<path d="M19 28C18 16 24 12 33 12s13 5 12 16c-4-1-8-4-10-8-4 5-10 8-16 8z" fill="#4A2320"/>${EYES}`, s),
+    selin: s => face('#BFE0FF', `<circle cx="32" cy="8" r="7" fill="#1D1A22"/>${bust('#EDB48F', '#D59770', '#20345C')}<path d="M32 49l-6 4 6 12 6-12z" fill="#fff"/><path d="M18 30C16 14 25 11 32 11s16 3 14 19c-3-7-8-10-14-10s-11 3-14 10z" fill="#1D1A22"/>${EYES}`, s),
+    deniz: s => face('#C7EFC4', `${bust('#D99A72', '#BF7F57', '#2E8B57')}<path d="M18 27C15 9 50 7 46 27c-2-5-4-8-7-9-6 3-13 3-18 1-1 2-2 5-3 8z" fill="#2C1B14"/>${EYES}<g fill="none" stroke="#1D1A22" stroke-width="1.8"><circle cx="27" cy="29" r="5"/><circle cx="37" cy="29" r="5"/></g>`, s),
+    garson: s => face('#FFE08A', `${bust('#F1BE98', '#DDA077', '#1D1A22')}<path d="M26 49l6 5 6-5 3 17H23z" fill="#fff"/><path d="M32 53l-6-4v7zM32 53l6-4v7z" fill="#D92D3A"/><path d="M19 25c0-12 8-14 13-14s13 2 13 14c-3-4-6-6-13-6s-10 2-13 6z" fill="#6B3F22"/><circle cx="27.5" cy="28" r="1.7" fill="#2A1A1A"/><circle cx="36.5" cy="28" r="1.7" fill="#2A1A1A"/><path d="M32 33c-3-2-7 0-9 2 4 2 7 1 9-.5 2 1.5 5 2.5 9 .5-2-2-6-4-9-2z" fill="#6B3F22"/>`, s),
+    otel: s => face('#B8EDE6', `${bust('#F6C9AE', '#E0A98A', '#0F7C74')}<path d="M18 33C13 12 28 9 33 10c10 0 16 8 13 23-2-5-3-9-4-12-7 2-16 1-19-2-2 4-4 9-5 14z" fill="#D8A03C"/>${EYES}`, s)
+  };
+  // Konuya göre karşındaki kişi: [yüz, listede görünen ad, rolde kullanılan ad]. Listede olmayan konu Mia'dır.
+  const PERSONA = {
+    free: ['mia', 'Mia'], food: ['garson', 'Garson'], hotel: ['otel', 'Resepsiyon'], job: ['selin', 'Selin', 'Selin'],
+    'tech-interview': ['selin', 'Selin', 'Selin'], standup: ['deniz', 'Deniz', 'Deniz'], debugging: ['deniz', 'Deniz', 'Deniz'],
+    tradeoffs: ['selin', 'Selin', 'Selin'], 'tech-review': ['deniz', 'Deniz', 'Deniz']
+  };
+  const persona = id => { const p = PERSONA[id] || ['mia']; return { face: FACE[p[0]], label: p[1] || '', name: p[2] || 'Mia' }; };
 
   // ---------- Odak alanı ----------
   // Dil bilgisi aynı kalır; örnekler, okuma parçaları ve sohbet seçilen alana göre yazılır.
@@ -310,7 +332,7 @@
   // Herkes Mia'yı Learnb'nin aracı sunucusu üzerinden kullanır (relay/ klasörü); kullanıcı hiçbir şey kurmaz.
   // Sunucu, sahibinin Google anahtarını kendisinde saklar; anahtar bu sayfaya hiç gelmez.
   /* Her yayında sw.js'teki CACHE numarasıyla birlikte artırılır; ayarların en altında görünür. */
-  const VERSION = { no: 9, date: '18 Aralık 2026' };
+  const VERSION = { no: 10, date: '19 Aralık 2026' };
   const RELAY = 'https://learnb-relay.yemreyaman1.workers.dev/v1beta/';
   const G = { fast: '', smart: '', models: [] };
   function loadKeys() {
@@ -698,27 +720,34 @@
   }
 
   // ---------- Ekran iskeleti ----------
-  function setChrome({ top, nav = true, dock = false }) {
+  // Renk = iş: mavi ders, sarı kelime, kırmızı hata, yeşil sohbet. screen adı rengi seçer.
+  const SCREEN_COLOR = { notes: '#FFD02E', review: '#FFD02E', redo: '#FF5A3D', chat: '#19C08C', talk: '#19C08C' };
+  function setChrome({ top, dock = false, screen = 'page' }) {
     const sp = SP(); if (sp) sp.stop(); // ekran değişirken süren okuma ya da dinleme kesilir
+    document.documentElement.dataset.screen = screen;
+    $$('meta[name=theme-color]').forEach(mt => { mt.content = SCREEN_COLOR[screen] || '#2B44FF'; });
     $('#top').innerHTML = top;
     const d = $('#dock');
     d.hidden = !dock;
     if (!dock) d.innerHTML = '';
-    $('#nav').hidden = !nav;
-    const tab = S.tab === 'review' ? 'notes' : S.tab;
-    $$('#nav [data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
     hidePop();
   }
-  function topMain(title) {
+  // Bugünün üç işi: ders, kelime tekrarı, hata tekrarı
+  function topHome(doneToday) {
     const st = streakNow();
-    return `<div class="wrap top-row">
-      <div class="brand">${title ? `<span class="brand-sub">${esc(title)}</span>` : 'Learn<span class="b">b</span>'}</div>
+    const n = (doneToday ? 1 : 0) + (Object.keys(S.vocab.words).length && !dueWords().length ? 1 : 0) + (S.mistakes.items.length && !dueMistakes().length ? 1 : 0);
+    return `<div class="wrap">
+      <div class="segs" role="img" aria-label="Bugünün 3 işinden ${n} tanesi tamam">${[0, 1, 2].map(k => `<i class="${k < n ? 'd' : ''}"></i>`).join('')}</div>
+      <div class="top-row">
+      <div class="brand">Learnb</div>
       <div class="top-actions">
         ${langList().length > 1 ? `<button class="chip lang" type="button" data-act="lang" ${S.loading ? 'disabled' : ''} aria-label="Öğrendiğin dil: ${T.tr}. Değiştir"><span class="full">${T.tr}</span><span class="short" aria-hidden="true">${T.code.toUpperCase()}</span>${ICON.down}</button>` : ''}
-        <span class="chip ${st ? 'on' : ''}" title="Üst üste ders yaptığın gün sayısı">${ICON.flame}<b>${st}</b><span class="chip-unit"> gün</span></span>
+        <span class="chip" title="Üst üste ders yaptığın gün sayısı">${ICON.flame}<b>${st}</b><span class="chip-unit">gün</span></span>
         <button class="icon-btn" type="button" data-act="settings" aria-label="Ayarlar">${ICON.sliders}</button>
-      </div></div>`;
+      </div></div></div>`;
   }
+  const backBtn = act => `<button class="icon-btn" type="button" data-act="${act}" aria-label="Geri">${ICON.back}</button>`;
+  const topPage = (title, extra = '') => `<div class="wrap"><div class="top-row">${backBtn('home')}<div class="top-title page"><b>${esc(title)}</b></div></div>${extra}</div>`;
   const topBack = (title, sub, act = 'home') => `<div class="wrap top-row">
       <button class="icon-btn" type="button" data-act="${act}" aria-label="Geri">${ICON.back}</button>
       <div class="top-title">${sub ? `<small>${esc(sub)}</small>` : ''}<b>${esc(title)}</b></div></div>`;
@@ -732,59 +761,79 @@
   function renderHome() {
     S.tab = 'home';
     if (!S.loading && !S.profile) return renderOnboarding();
-    setChrome({ top: topMain(), nav: true });
-    const m = main(); m.className = 'main';
+    THREAD = null;
     const done = doneMap(), nx = nextLesson();
-    const lvl = S.homeLevel || (nx ? nx.level : 'A1');
     const doneToday = Object.values(done).some(d => d.at === today());
-    const due = dueWords().length;
+    setChrome({ top: topHome(doneToday), screen: 'home' });
+    const m = main(); m.className = 'main';
+    const total = Object.keys(S.vocab.words).length, due = dueWords().length;
+    const dueM = dueMistakes().length, openM = openMistakes().length;
     const dis = S.loading ? 'disabled' : '';
+    const hello = S.loading ? 'Bağlanıyor…' : doneToday ? 'Bugünkü dersini yaptın, harika! Sıradaki hazır:' : `${greet()}! Bugünün dersi hazır:`;
+    const band = (cls, act, num, title, sub) => `<button class="band ${cls}" type="button" data-act="${act}" ${dis}>${num}<span class="t">${title}<small>${sub}</small></span><i>${ICON.arrow}</i></button>`;
     m.innerHTML = `<div class="wrap home">
+      <span class="art" aria-hidden="true">${nx ? nx.level : 'C2'}</span>
       <section class="hello">
-        <p class="eyebrow">${S.loading ? 'Bağlanıyor…' : greet()}</p>
-        <h1>${doneToday ? 'Bugünkü dersini yaptın. Harika gidiyorsun!' : `Bugün bir ${T.tr} dersi yapalım mı?`}</h1>
-        <p class="stats"><span><b>${streakNow()}</b> gün seri</span><span><b>${Object.keys(done).length}</b> ders bitti</span><span><b>${Object.keys(S.vocab.words).length}</b> kelime</span></p>
+        <div class="mia">${FACE.mia(46)}<span>${hello}</span></div>
+        ${nx ? `<h1>${esc(nx.t)}</h1>
+        <p class="sub">${nx.level} · Ders ${nx.n} · ${esc(nx.g)}</p>
+        <button class="cta" type="button" data-open="${nx.id}" ${dis}><span>${getResume() && getResume().id === nx.id ? 'Kaldığın yerden devam et' : 'Derse başla'}</span><span class="go">${ICON.arrow}</span></button>`
+    : '<h1>Bütün dersleri bitirdin!</h1><p class="sub">Sohbette pratik yapmaya ve kelimelerini tekrar etmeye devam edebilirsin.</p>'}
+        <div class="hlinks">
+          <button type="button" data-act="lessons" ${dis}>${ICON.menu}Bütün dersler</button>
+          <button type="button" data-act="own-text" ${dis}>Kendi metninle çalış</button>
+        </div>
       </section>
-      ${nx ? `<button class="next-card" type="button" data-open="${nx.id}" ${dis}>
-          <span class="ribbon" aria-hidden="true"></span>
-          <span class="nc-label">Sıradaki ders · ${nx.level} ${esc(LEVEL[nx.level].name)} · Ders ${nx.n}</span>
-          <span class="nc-title">${esc(nx.t)}</span>
-          <span class="nc-goal">${esc(nx.g)}</span>
-          <span class="btn primary">${getResume() && getResume().id === nx.id ? 'Kaldığın yerden devam et' : 'Derse başla'}</span>
-        </button>` : `<div class="next-card"><span class="nc-title">Bütün dersleri bitirdin!</span><span class="nc-goal">Sohbet bölümünde pratik yapmaya ya da kelimelerini tekrar etmeye devam edebilirsin.</span></div>`}
-      ${due ? `<div class="due-card"><p><b>${due}</b> kelimenin tekrar zamanı geldi.</p><button class="btn ghost" type="button" data-act="review">Tekrar et</button></div>` : ''}
-      ${dueMistakes().length ? `<div class="due-card"><p><b>${dueMistakes().length}</b> hatanın tekrar zamanı geldi.</p><button class="btn ghost" type="button" data-act="redo">Hatalarımı çalıştır</button></div>` : ''}
-      <button class="topic byot" type="button" data-act="own-text" ${dis}><b>Kendi metninle çalış</b><span>Ders notu ya da makale yapıştır; 5 dakikalık mini ders hazırlayayım.</span></button>
-      <div class="levels" role="tablist" aria-label="Seviyeler">${D.levels.map(L2 => {
-        const ids = LESSONS.filter(l => l.level === L2.id);
-        const c = ids.filter(l => done[l.id]).length;
-        return `<button type="button" role="tab" data-level="${L2.id}" aria-selected="${L2.id === lvl}"><b>${L2.id}</b><span>${esc(L2.name)}</span><i>${c}/${ids.length}</i></button>`;
-      }).join('')}</div>
-      ${D.units.filter(u => u.level === lvl).map(u => `<section class="unit">
-        <h2><span class="unit-no">Ünite ${u.n}</span>${esc(u.t)}</h2>
-        <ol class="lessons">${u.ids.map(id => {
-          const l = byId[id], d = done[id], isNext = nx && nx.id === id;
-          return `<li><button type="button" class="lesson-row ${d ? 'done' : ''} ${isNext ? 'next' : ''}" data-open="${id}" ${dis}>
-            <span class="ln">${l.n}</span>
-            <span class="lt"><b>${esc(l.t)}</b><small>${esc(l.g)}</small></span>
-            <span class="ls">${d ? starsHtml(d.stars || 1) : isNext ? '<span class="pill">Sıradaki</span>' : ''}</span>
-          </button></li>`;
-        }).join('')}</ol></section>`).join('')}
+      <div class="bands">
+        ${band('words', 'notes', `<b>${due || total}</b>`, 'kelime', due ? 'tekrar zamanı geldi' : total ? 'defterinde, bugünlük tekrar tamam' : 'defterin henüz boş')}
+        ${band('wrongs', dueM ? 'redo' : 'notes-mistakes', `<b>${dueM || openM}</b>`, 'hata', dueM ? 'bir daha dene' : openM ? 'bugünlük tekrar tamam' : 'tekrar edilecek hata yok')}
+        ${S.chat ? band('talk', 'chat', persona(S.chat.topic.id).face(54), 'Sohbete dön', `Konu: ${esc(S.chat.topic.t)}`) : band('talk', 'chat', FACE.mia(54), 'Sohbet et', 'Birini seç, yazışalım')}
+      </div>
     </div>`;
-    $$('[data-level]', m).forEach(b => b.onclick = () => { S.homeLevel = b.dataset.level; renderHome(); });
     $$('[data-open]', m).forEach(b => b.onclick = () => openLesson(b.dataset.open));
     // En az bir ders bitirmiş kullanıcıya arada bir telefonda kullanma rehberi gösterilir (sıklığını rehber belirler)
     if (!S.loading && AI.ready() && Object.keys(done).length && guide()) setTimeout(() => { if (S.tab === 'home' && !L) guide().maybePhoneTip({ url: HOME_URL }); }, 1500);
   }
 
+  // ---------- Bütün dersler ----------
+  function renderLessons(keepTop) {
+    S.tab = 'lessons';
+    THREAD = null;
+    const done = doneMap(), nx = nextLesson();
+    const lvl = S.homeLevel || (nx ? nx.level : 'A1');
+    const dis = S.loading ? 'disabled' : '';
+    setChrome({ top: topPage('Bütün dersler', `<div class="levels" role="tablist" aria-label="Seviyeler">${D.levels.map(L2 => {
+      const ids = LESSONS.filter(l => l.level === L2.id);
+      return `<button type="button" role="tab" data-level="${L2.id}" aria-selected="${L2.id === lvl}" aria-label="${L2.id} ${esc(L2.name)}">${L2.id}<i>${ids.filter(l => done[l.id]).length}/${ids.length}</i></button>`;
+    }).join('')}</div>`) });
+    const m = main(); m.className = 'main';
+    m.innerHTML = `<div class="wrap lessons-page">
+      <p class="lv-note">${lvl} · ${esc(LEVEL[lvl].name)}</p>
+      ${D.units.filter(u => u.level === lvl).map(u => `<section class="unit">
+        <h2>${u.n}. ${esc(u.t)}</h2>
+        <ol class="lessons">${u.ids.map(id => {
+          const l = byId[id], d = done[id], isNext = nx && nx.id === id;
+          return `<li><button type="button" class="lesson-row ${d ? 'done' : ''} ${isNext ? 'next' : ''}" data-open="${id}" ${dis}>
+            <span class="ln">${l.n}</span>
+            <span class="lt"><b>${esc(l.t)}</b><small>${esc(l.g)}</small></span>
+            <span class="ls">${d ? starsHtml(d.stars || 1) : isNext ? '<span class="pill">Başla</span>' : ''}</span>
+          </button></li>`;
+        }).join('')}</ol></section>`).join('')}
+    </div>`;
+    $$('#top [data-level]').forEach(b => b.onclick = () => { S.homeLevel = b.dataset.level; renderLessons(true); });
+    $$('[data-open]', m).forEach(b => b.onclick = () => openLesson(b.dataset.open));
+    const nextRow = $('.lesson-row.next', m);
+    if (nextRow && !keepTop) nextRow.scrollIntoView({ block: 'center' });
+  }
+
   // ---------- Karşılama ve seviye ----------
   function renderOnboarding(change) {
     S.tab = 'home';
-    setChrome({ top: change ? topBack('Seviyeni değiştir') : '<div class="wrap top-row"><div class="brand">Learn<span class="b">b</span></div></div>', nav: !!change });
+    setChrome({ top: change ? topBack('Seviyeni değiştir') : '<div class="wrap top-row"><div class="brand">Learnb</div></div>' });
     const m = main(); m.className = 'main';
     const langs = langList();
     m.innerHTML = `<div class="wrap onboard">
-      ${change ? '' : `<div class="ob-hero"><div class="av big" aria-hidden="true">M</div><div>
+      ${change ? '' : `<div class="ob-hero">${FACE.mia(72)}<div>
         <h1>Merhaba, ben Mia!</h1>
         <p>Seninle her gün kısa derslerle ${T.tr} çalışacağız. Her derste yeni bir şey öğrenecek, alıştırma yapacak ve benimle yazışarak pratik yapacaksın. Açıklamaların hepsi Türkçe.</p></div></div>
       ${langs.length > 1 ? `<h2>Hangi dili öğrenmek istiyorsun?</h2>
@@ -818,7 +867,7 @@
     const count = id => qs.filter(q => q.level === id).length;
     const seen = new Set();
     let i = 0, level = null;
-    setChrome({ top: topBack('Seviye testi', 'Her soruda boşluğa uygun olanı seç', S.profile ? 'home' : 'onboard'), nav: false });
+    setChrome({ top: topBack('Seviye testi', 'Her soruda boşluğa uygun olanı seç', S.profile ? 'home' : 'onboard') });
     const m = main(); m.className = 'main';
     const answer = ok => {
       const q = qs[i];
@@ -865,7 +914,7 @@
 
   // ---------- Mesajlar ----------
   function push(el) { if (THREAD) { THREAD.appendChild(el); scrollDown(); } return el; }
-  const AV = '<div class="av" aria-hidden="true">M</div>';
+  const AV = ''; // karşıdakinin yüzü her mesajda değil, ekranın başlığında durur
   const miaSay = (html, cls = '') => push(h(`<div class="msg mia ${cls}">${AV}<div class="bubble">${html}</div></div>`));
   const miaCard = html => push(h(`<div class="msg mia card-msg">${AV}${html}</div>`));
   const meSay = html => push(h(`<div class="msg me"><div class="bubble">${html}</div></div>`));
@@ -1130,12 +1179,13 @@ Rules:
     if (window.Sfx) window.Sfx.reset();
     sfx('start');
     setChrome({
-      top: `<div class="wrap top-row">
-        <button class="icon-btn" type="button" data-act="home" aria-label="Derslere dön">${ICON.back}</button>
+      top: `<div class="progress"><i></i></div><div class="wrap top-row">
+        ${FACE.mia(46)}
         <div class="top-title"><small>${lesson.own ? `${lesson.level} · Mini ders` : `${lesson.level} · Ünite ${lesson.unit.n} · Ders ${lesson.n}`}</small><b>${esc(lesson.t)}</b></div>
         <button class="icon-btn" type="button" data-act="lesson-menu" aria-label="Ders seçenekleri">${ICON.more}</button>
-      </div><div class="progress"><i></i></div>`,
-      nav: false, dock: true
+        <button class="icon-btn" type="button" data-act="home" aria-label="Dersten çık">${ICON.x}</button>
+      </div>`,
+      dock: true
     });
     const m = main(); m.className = 'main';
     m.innerHTML = '<div class="wrap thread-wrap"><div class="thread"></div></div>';
@@ -1678,7 +1728,7 @@ Answer in simple, friendly Turkish in at most 120 words. Give a short ${T.name} 
   // ---------- Sohbet ----------
   function chatRules(o) {
     const N = T.name, de = LANG === 'de';
-    return `You are Mia, a friendly ${N} tutor chatting by text with a Turkish learner whose level is ${o.level} (CEFR).
+    return `You are ${o.name || 'Mia'}, a friendly ${N} tutor chatting by text with a Turkish learner whose level is ${o.level} (CEFR).
 Role-play. ${o.scene ? `Situation (in Turkish): ${o.scene} ` : ''}You play: ${o.role}.${o.goal ? `\nThe learner's goal (in Turkish): ${o.goal}` : ''}${o.focus ? `\nThe learner has just studied: ${o.focus}\nGently create chances to use it.` : ''}${chatExtras(o)}
 For every learner message:
 1. Check their ${N}. If there is a real mistake (grammar, word choice, word order${de ? ', article, case, verb position' : ''} or spelling), write a minimally corrected version in "fixed": their whole message with only the wrong words changed, keeping every part that is already correct (greetings and names included). ${strict() ? `Also correct punctuation and capitalization (for example a missing full stop or question mark, ${de ? 'a noun written with a small letter' : 'a lowercase "i"'} or a lowercase first letter).` : 'Ignore punctuation and capitalization completely: never correct commas, full stops, question marks, apostrophes or capital letters, and keep the learner\'s own punctuation and capitals in "fixed".'}${de ? ' Writing ae, oe, ue or ss instead of ä, ö, ü or ß is never a mistake.' : ''} If there is no real mistake, "fixed" is null. If they write in Turkish, put a natural ${N} way to say it in "fixed".
@@ -1737,17 +1787,17 @@ Reply with only this JSON:
     S.tab = 'chat';
     if (!S.chat) {
       THREAD = null;
-      setChrome({ top: topMain('Sohbet'), nav: true });
+      setChrome({ top: topPage('Kiminle konuşalım?'), screen: 'chat' });
       const m = main(); m.className = 'main';
       m.innerHTML = `<div class="wrap chat-home">
-        <h1>Mia ile ${T.tr} yazış</h1>
-        <p class="lead">Bir konu seç, Mia o rolde seninle yazışsın. Hatalarını kırmızı kalemle düzeltir; cevaplarının Türkçesini de görebilirsin. Seviyen: ${chatLevel()}.</p>
+        <p class="lead">Birini seç, o rolde seninle ${T.tr} yazışsın. Hatalarını düzeltir, cevapların Türkçesini de görebilirsin. Seviyen: ${chatLevel()}.</p>
         ${topicGroups()}
       </div>`;
       $$('[data-topic]', m).forEach(b => b.onclick = () => startChat(b.dataset.topic));
       return;
     }
-    setChrome({ top: topBack(S.chat.topic.t, 'Sohbet', 'chat-exit'), nav: false, dock: true });
+    const who = persona(S.chat.topic.id);
+    setChrome({ top: `<div class="wrap top-row">${backBtn('chat-exit')}${who.face(46)}<div class="top-title"><b>${esc(who.label || who.name)}</b><small>${esc(S.chat.topic.t)}</small></div></div>`, dock: true, screen: 'talk' });
     const m = main(); m.className = 'main';
     m.innerHTML = '';
     m.appendChild(S.chat.wrap);
@@ -1755,10 +1805,13 @@ Reply with only this JSON:
     chatDock();
     scrollDown();
   }
-  function chatDock() { textDock(`${T.tr} yaz (takılırsan Türkçe de olur)…`, v => chatSend(S.chat, v, chatDock), { ask: false }); }
+  function chatDock() { textDock(`${T.tr} ya da Türkçe yaz…`, v => chatSend(S.chat, v, chatDock), { ask: false }); }
   // Konular iki grupta gösterilir: genel konular ve mühendislik/iş senaryoları (odak alanı mühendislikse mühendislik önce gelir)
   function topicGroups() {
-    const btn = t => `<button class="topic" type="button" data-topic="${t.id}"><b>${esc(t.t)}</b><span>${esc(t.d)}</span></button>`;
+    const btn = t => {
+      const p = persona(t.id), title = p.label ? `${p.label}, ${t.t.charAt(0).toLocaleLowerCase('tr')}${t.t.slice(1)}` : t.t;
+      return `<button class="topic person" type="button" data-topic="${t.id}">${p.face(56)}<b>${esc(title)}</b><span>${esc(t.d)}</span></button>`;
+    };
     const gen = D.topics.filter(t => t.group !== 'eng'), eng = D.topics.filter(t => t.group === 'eng');
     const block = (title, list) => (list.length ? `<h2 class="grp">${title}</h2><div class="topics">${list.map(btn).join('')}</div>` : '');
     const a = ['Genel konular', gen], b = ['Mühendislik ve iş senaryoları', eng];
@@ -1823,7 +1876,7 @@ Reply with only this JSON:
     const targets = pickTargets();
     S.chat = {
       topic, wrap: h('<div class="wrap thread-wrap"><div class="targets" hidden></div><div class="thread"></div></div>'),
-      o: { role: topic.role, level: chatLevel(), targets, hit: {} },
+      o: { name: persona(id).name, role: topic.role.replace(/^Mia,/, persona(id).name + ','), level: chatLevel(), targets, hit: {} },
       targets,
       turns: [{ role: 'assistant', content: JSON.stringify({ fixed: null, note: '', reply: topic.open, reply_tr: topic.open_tr }) }],
       n: 0, inLesson: false
@@ -1835,33 +1888,44 @@ Reply with only this JSON:
   }
 
   // ---------- Defter ----------
+  const DECKS = ['Yeni', '1 gün', '3 gün', '7 gün', '14 gün', '30 gün'];
   function renderNotes() {
     S.tab = 'notes';
     THREAD = null;
-    setChrome({ top: topMain('Defterim'), nav: true });
-    const m = main(); m.className = 'main';
     const words = Object.values(S.vocab.words).sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')) || a.en.localeCompare(b.en));
     const due = dueWords();
     const items = S.mistakes.items, open = openMistakes(), dueM = dueMistakes();
     const listed = open.concat(items.filter(x => x.resolved)); // çözülenler listenin sonunda
     const tab = S.notesTab;
-    m.innerHTML = `<div class="wrap notes">
-      <div class="seg" role="tablist" aria-label="Defter bölümleri">
+    setChrome({ top: topPage('Defterim', `<div class="note-tabs" role="tablist" aria-label="Defter bölümleri">
         <button type="button" role="tab" data-sub="words" aria-selected="${tab === 'words'}">Kelimeler<i>${words.length}</i></button>
         <button type="button" role="tab" data-sub="mistakes" aria-selected="${tab === 'mistakes'}">Hatalarım<i>${open.length}</i></button>
-      </div>
-      ${tab === 'words' ? `<button class="topic byot" type="button" data-act="own-text"><b>Kendi metninle çalış</b><span>Ders notu ya da makale yapıştır; 5 dakikalık mini ders hazırlayayım.</span></button>` : ''}
+      </div>`), screen: 'notes' });
+    const m = main(); m.className = 'main';
+    const decks = DECKS.map((_, k) => words.filter(w => Math.min(5, w.box || 0) === k));
+    const most = Math.max(1, ...decks.map(x => x.length));
+    if (S.deck != null && !(decks[S.deck] || []).length) S.deck = null;
+    const shown = S.deck == null ? words : decks[S.deck];
+    const own = '<button class="topic byot" type="button" data-act="own-text"><b>Kendi metninle çalış</b><span>Ders notu ya da makale yapıştır; 5 dakikalık mini ders hazırlayayım.</span></button>';
+    m.innerHTML = `<div class="wrap notes">
       ${tab === 'words' ? (words.length ? `
-        <div class="review-cta">${due.length ? `<p><b>${due.length}</b> kelimenin tekrar zamanı geldi.</p><button class="btn primary" type="button" data-act="review">Tekrar et</button>` : '<p>Bugünkü tekrarın bitti.</p><button class="btn ghost" type="button" data-act="review-all">Yine de tekrar et</button>'}</div>
-        <ul class="wordlist">${words.map(w => `<li><b class="en">${esc(w.en)}</b><span>${esc(w.tr)}</span><span class="level-dots" title="Öğrenme düzeyi ${w.box || 0}/5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= (w.box || 0) ? 'on' : ''}"></i>`).join('')}</span></li>`).join('')}</ul>`
-        : `<div class="empty"><h2>Henüz kelime yok</h2><p>Dersleri bitirdikçe yeni kelimeler buraya eklenir. Derslerde bir ${T.tr} kelimeye dokunup "Defterime ekle" diyerek de ekleyebilirsin.</p></div>`)
+        <p class="total"><b>${words.length}</b><span>kelimen<br>var</span></p>
+        <div class="decks">${decks.map((list, k) => `<button class="deck" type="button" data-deck="${k}" aria-pressed="${S.deck === k}" ${list.length ? '' : 'disabled'} aria-label="${DECKS[k]} destesi, ${list.length} kelime">
+          <span class="tp">${list.length ? esc(list[0].en) : ''}</span><span class="st" style="height:${24 + Math.round(56 * list.length / most)}px"></span><span class="cap">${DECKS[k]}<span>${list.length}</span></span></button>`).join('')}</div>
+        <ul class="wordlist">${shown.map(w => `<li><b class="en">${esc(w.en)}</b><span>${esc(w.tr)}</span><span class="level-dots" title="Öğrenme düzeyi ${w.box || 0}/5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= (w.box || 0) ? 'on' : ''}"></i>`).join('')}</span></li>`).join('')}</ul>`
+        : `<div class="empty"><h2>Henüz kelime yok</h2><p>Dersleri bitirdikçe yeni kelimeler buraya eklenir. Derslerde bir ${T.tr} kelimeye dokunup "Defterime ekle" diyerek de ekleyebilirsin.</p></div>`) + own
       : (items.length ? `
-        <div class="review-cta">${dueM.length ? `<p><b>${dueM.length}</b> hatanın tekrar zamanı geldi.</p><button class="btn primary" type="button" data-act="redo">Hatalarımı çalıştır</button>` : open.length ? '<p>Bugünlük hata tekrarın bitti.</p><button class="btn ghost" type="button" data-act="redo-all">Yine de çalıştır</button>' : '<p>Çözülmemiş hatan kalmadı. Harika!</p>'}</div>
+        ${!open.length ? '<div class="review-cta"><p>Çözülmemiş hatan kalmadı. Harika!</p></div>' : ''}
         <ul class="mistakes">${listed.map(it => `<li class="${it.resolved ? 'solved' : ''}">${it.q ? `<p class="q">${esc(it.q)}</p>` : ''}<p class="redpen en">${diffHtml(it.yours, it.right)}</p>${it.why ? `<p class="why">${fmt(it.why)}</p>` : ''}<p class="state">${it.resolved ? 'Çözüldü ✓' : `Tekrar: ${it.box || 0}/2 doğru`}</p></li>`).join('')}</ul>
         <div id="clear-area"><button class="btn ghost danger wide" type="button" data-x="clear">Listeyi temizle</button></div>`
         : '<div class="empty"><h2>Hata yok</h2><p>Alıştırmalarda ve sohbetlerde yaptığın hatalar, doğrusu ve açıklamasıyla burada birikir. Tekrar okumak hatırlamanı kolaylaştırır.</p></div>')}
     </div>`;
-    $$('[data-sub]', m).forEach(b => b.onclick = () => { S.notesTab = b.dataset.sub; renderNotes(); });
+    // Altta koyu panel: bu sekmenin tek büyük işi
+    const go = (tip, act, label) => renderDock({ html: `<p class="dock-tip">${tip}</p><button class="cta" type="button" data-act="${act}"><span>${label}</span><span class="go">${ICON.arrow}</span></button>` });
+    if (tab === 'words' && words.length) go(due.length ? 'Bildiğin kart ileri desteye geçer, bilmediğin geri döner.' : 'Bugünkü tekrarın bitti.', due.length ? 'review' : 'review-all', due.length ? `${due.length} kartı çevir` : 'Yine de tekrar et');
+    else if (tab !== 'words' && open.length) go(dueM.length ? `${dueM.length} hatanın tekrar zamanı geldi.` : 'Bugünlük hata tekrarın bitti.', dueM.length ? 'redo' : 'redo-all', dueM.length ? 'Hatalarımı çalıştır' : 'Yine de çalıştır');
+    $$('#top [data-sub]').forEach(b => b.onclick = () => { S.notesTab = b.dataset.sub; renderNotes(); });
+    $$('[data-deck]', m).forEach(b => b.onclick = () => { const k = +b.dataset.deck; S.deck = S.deck === k ? null : k; const y = m.scrollTop; renderNotes(); $('#main').scrollTop = y; });
     const c = $('[data-x=clear]', m);
     if (c) c.onclick = () => {
       const area = $('#clear-area', m);
@@ -1900,7 +1964,7 @@ Reply with only this JSON:
     THREAD = null;
     const q = pool.slice(), again = new Set();
     let i = 0, shown = false, known = 0, sinceSave = 0;
-    setChrome({ top: topBack('Kelime tekrarı', 'Defterim', 'notes'), nav: false, dock: true });
+    setChrome({ top: topBack('Kelime tekrarı', 'Defterim', 'notes'), dock: true, screen: 'review' });
     const m = main(); m.className = 'main';
     const save = () => { Store.save('vocab', S.vocab); sinceSave = 0; };
     const bump = w => { w.box = Math.min(5, (w.box || 0) + 1); w.due = addDays(today(), INTERVAL[w.box]); };
@@ -1977,7 +2041,7 @@ Reply with only this JSON:
     THREAD = null; L = null;
     const q = pool.slice(), again = new Set();
     let i = 0, right = 0, solved = 0, last = null;
-    setChrome({ top: topBack('Hata tekrarı', 'Defterim', 'notes-mistakes'), nav: false, dock: true });
+    setChrome({ top: topBack('Hata tekrarı', 'Defterim', 'notes-mistakes'), dock: true, screen: 'redo' });
     const m = main(); m.className = 'main';
     const save = () => Store.save('mistakes', S.mistakes);
     const meta = () => `<p class="review-meta">${i + 1} / ${q.length}</p>`;
@@ -2053,7 +2117,7 @@ Reply with only this JSON: {"verdict":"correct" or "wrong","feedback":"1 short, 
   function renderOwnText() {
     S.tab = 'home';
     THREAD = null; L = null;
-    setChrome({ top: topBack('Kendi metninle çalış', 'Mini ders', 'home'), nav: false });
+    setChrome({ top: topBack('Kendi metninle çalış', 'Mini ders', 'home') });
     const m = main(); m.className = 'main';
     m.innerHTML = `<div class="wrap own">
       <h1>Kendi metninle çalış</h1>
@@ -2269,15 +2333,11 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
   }
 
   // ---------- Genel olaylar ----------
-  function goTab(tab) {
-    L = null;
-    if (tab === 'home') renderHome();
-    else if (tab === 'chat') renderChat();
-    else if (tab === 'notes') renderNotes();
-  }
   const ACT = {
     settings: openSettings,
     home: () => { L = null; renderHome(); },
+    lessons: () => { L = null; renderLessons(); },
+    chat: () => { L = null; renderChat(); },
     onboard: () => renderOnboarding(false),
     notes: () => { S.notesTab = 'words'; renderNotes(); },
     next,
@@ -2302,8 +2362,6 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
     if (!pop.hidden && !e.target.closest('#pop') && !e.target.closest('[data-act=lesson-menu], [data-act=lang]')) hidePop();
     const a = e.target.closest('[data-act]');
     if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
-    const t = e.target.closest('#nav [data-tab]');
-    if (t) goTab(t.dataset.tab);
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { hidePop(); closeSheet(); return; }
@@ -2335,7 +2393,7 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
     return hn === 'emreyaman1.github.io' || hn === 'localhost' || hn === '127.0.0.1' || /(^|\.)claude(usercontent)?\.(ai|com)$/.test(hn);
   }
   function renderBlocked() {
-    setChrome({ top: '<div class="wrap top-row"><div class="brand">Learn<span class="b">b</span></div></div>', nav: false });
+    setChrome({ top: '<div class="wrap top-row"><div class="brand">Learnb</div></div>' });
     const m = main(); m.className = 'main';
     m.innerHTML = `<div class="wrap onboard"><h1 class="blocked-title">Learnb'yi kendi bağlantısından aç</h1>
       <p class="lead">Learnb yalnızca internetteki adresinden çalışır; indirilen kopyalar açılmaz.</p>
@@ -2358,6 +2416,7 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
     await loadState();
     S.loading = false;
     if (S.tab === 'home') renderHome();
+    else if (S.tab === 'lessons') renderLessons();
     refreshModels();
   }
   boot();
