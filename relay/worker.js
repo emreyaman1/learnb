@@ -3,6 +3,11 @@
 
 const GOOGLE = "https://generativelanguage.googleapis.com";
 
+// Sesli okuma: Cloudflare Workers AI üzerindeki Deepgram Aura-2 sesleri (yalnızca İngilizce; Google anahtarı kullanmaz)
+const TTS_MODEL = "@cf/deepgram/aura-2-en";
+const TTS_VOICES = new Set(["thalia", "helena", "arcas", "pandora", "draco"]);
+const TTS_MAX = 600;
+
 // İzinli kaynak kontrolü
 function originAllowed(origin) {
   if (!origin) return false;
@@ -56,9 +61,6 @@ export default {
     // Kaynak kontrolü
     if (!allowed) return jsonError(403, "origin_not_allowed", null);
 
-    // Anahtar kontrolü
-    if (!env.GEMINI_KEY) return jsonError(500, "relay_not_configured", origin);
-
     // Hız sınırı
     if (env.LIMITER) {
       const ip = request.headers.get("CF-Connecting-IP") || "yok";
@@ -68,6 +70,32 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname;
+
+    // ── POST /tts  { text, voice } → MP3 ──
+    if (request.method === "POST" && path === "/tts") {
+      if (!env.AI) return jsonError(500, "tts_not_configured", origin);
+      let body;
+      try { body = await request.json(); } catch { return jsonError(400, "bad_json", origin); }
+      const text = String((body && body.text) || "").trim();
+      const speaker = String((body && body.voice) || "");
+      if (!text || !TTS_VOICES.has(speaker)) return jsonError(400, "bad_request", origin);
+      if (text.length > TTS_MAX) return jsonError(413, "too_large", origin);
+      let audio;
+      try {
+        audio = await env.AI.run(TTS_MODEL, { text, speaker, encoding: "mp3" });
+      } catch (e) {
+        // Çoğunlukla günlük ücretsiz pay dolmuştur (UTC 00:00 da yenilenir); uygulama cihazın sesine döner
+        console.log("tts", e && e.message);
+        return jsonError(503, "tts_unavailable", origin);
+      }
+      if (audio instanceof Response && !audio.ok) return jsonError(503, "tts_unavailable", origin);
+      const h = new Headers({ "Content-Type": "audio/mpeg" });
+      addCors(h, origin);
+      return new Response(audio instanceof Response ? audio.body : audio, { status: 200, headers: h });
+    }
+
+    // Buradan sonrası Google anahtarı ister
+    if (!env.GEMINI_KEY) return jsonError(500, "relay_not_configured", origin);
 
     // ── GET /v1beta/models ──
     if (request.method === "GET" && path === "/v1beta/models") {

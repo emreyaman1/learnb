@@ -10,3 +10,7 @@ namespace_id = "1001"
   [ratelimits.simple]
   limit = 40
   period = 60
+
+# Sesli okuma (Workers AI). Ücretsiz günlük pay: 10.000 nöron, bu ses modelinde yaklaşık 3.600 harf
+[ai]
+binding = "AI"
