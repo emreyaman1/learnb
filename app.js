@@ -215,13 +215,33 @@
     garson: s => face('#FFE08A', `${bust('#F1BE98', '#DDA077', '#1D1A22')}<path d="M26 49l6 5 6-5 3 17H23z" fill="#fff"/><path d="M32 53l-6-4v7zM32 53l6-4v7z" fill="#D92D3A"/><path d="M19 25c0-12 8-14 13-14s13 2 13 14c-3-4-6-6-13-6s-10 2-13 6z" fill="#6B3F22"/><circle cx="27.5" cy="28" r="1.7" fill="#2A1A1A"/><circle cx="36.5" cy="28" r="1.7" fill="#2A1A1A"/><path d="M32 33c-3-2-7 0-9 2 4 2 7 1 9-.5 2 1.5 5 2.5 9 .5-2-2-6-4-9-2z" fill="#6B3F22"/>`, s),
     otel: s => face('#B8EDE6', `${bust('#F6C9AE', '#E0A98A', '#0F7C74')}<path d="M18 33C13 12 28 9 33 10c10 0 16 8 13 23-2-5-3-9-4-12-7 2-16 1-19-2-2 4-4 9-5 14z" fill="#D8A03C"/>${EYES}`, s)
   };
-  // Konuya göre karşındaki kişi: [yüz, listede görünen ad, rolde kullanılan ad]. Listede olmayan konu Mia'dır.
-  const PERSONA = {
-    free: ['mia', 'Mia'], food: ['garson', 'Garson'], hotel: ['otel', 'Resepsiyon'], job: ['selin', 'Selin', 'Selin'],
-    'tech-interview': ['selin', 'Selin', 'Selin'], standup: ['deniz', 'Deniz', 'Deniz'], debugging: ['deniz', 'Deniz', 'Deniz'],
-    tradeoffs: ['selin', 'Selin', 'Selin'], 'tech-review': ['deniz', 'Deniz', 'Deniz']
+  // Aynı çizimlerin renkleri değiştirilmiş hâlleri: her senaryoda başka biri karşına çıkar
+  const recolor = (base, map) => s => Object.entries(map).reduce((svg, [a, b]) => svg.split(a).join(b), FACE[base](s));
+  FACE.chloe = recolor('mia', { '#FFC2AE': '#D9C7FF', '#4A2320': '#B5651D', '#D92D3A': '#2E6FD9' });
+  FACE.sophie = recolor('otel', { '#B8EDE6': '#FFD1E1', '#D8A03C': '#2A1D18', '#0F7C74': '#7A4FD0' });
+  FACE.ben = s => recolor('deniz', { '#C7EFC4': '#FFD9B0', '#2E8B57': '#3A5BD9' })(s).replace(/<g fill="none" stroke="#1D1A22"[^]*?<\/g>/, '');
+  // Karşındaki kişiler: yüz, ad, sunucu sesi (ilki Mia'nın sesiyle aynıysa ikincisi), cihaz sesi için cinsiyet ve perde
+  const CAST = {
+    mia: { face: 'mia', name: 'Mia' },
+    chloe: { face: 'chloe', name: 'Chloe', voice: ['thalia', 'helena'], pitch: 1.15 },
+    ben: { face: 'ben', name: 'Ben', voice: ['arcas', 'draco'], male: true, pitch: 1 },
+    leo: { face: 'garson', name: 'Leo', voice: ['arcas', 'draco'], male: true, pitch: 0.85 },
+    grace: { face: 'otel', name: 'Grace', voice: ['pandora', 'helena'], pitch: 0.95 },
+    sophie: { face: 'sophie', name: 'Sophie', voice: ['helena', 'thalia'], pitch: 1.25 },
+    selin: { face: 'selin', name: 'Selin', voice: ['helena', 'pandora'], pitch: 1.05 },
+    deniz: { face: 'deniz', name: 'Deniz', voice: ['draco', 'arcas'], male: true, pitch: 0.8 }
   };
-  const persona = id => { const p = PERSONA[id] || ['mia']; return { face: FACE[p[0]], label: p[1] || '', name: p[2] || 'Mia' }; };
+  // Konuya göre karşındaki kişi. Listede olmayan konu Mia'dır.
+  const PERSONA = {
+    free: 'mia', intro: 'chloe', day: 'ben', food: 'leo', hotel: 'grace', shop: 'sophie', hobby: 'ben', job: 'selin',
+    'tech-interview': 'selin', standup: 'deniz', debugging: 'deniz', tradeoffs: 'selin', 'tech-review': 'deniz', 'tech-article': 'chloe'
+  };
+  const persona = id => { const p = CAST[PERSONA[id]] || CAST.mia; return { face: FACE[p.face], label: p.name, name: p.name, cast: p }; };
+  // Seslendirmeye verilecek hâli: Mia (öğretmenin) kendi seçtiğin sesle konuşur
+  function castOf(id) {
+    const c = persona(id).cast, v = c.voice && c.voice.find(x => x !== lsGet('learnb.voice'));
+    return { voice: v || '', male: !!c.male, pitch: c.pitch || 1 };
+  }
   const miaFace = (size, name = 'idle') => FACE.mia(size).replace(EYES, () => `<g class="fx">${MOODS[name]}</g>`);
   // Başlıktaki yüzün ifadesini değiştirir; ms verilirse sonra her zamanki haline döner
   let moodTimer = 0;
@@ -359,7 +379,7 @@
   // Herkes Mia'yı Learnb'nin aracı sunucusu üzerinden kullanır (relay/ klasörü); kullanıcı hiçbir şey kurmaz.
   // Sunucu, sahibinin Google anahtarını kendisinde saklar; anahtar bu sayfaya hiç gelmez.
   /* Her yayında sw.js'teki CACHE numarasıyla birlikte artırılır; ayarların en altında görünür. */
-  const VERSION = { no: 13, date: '22 Aralık 2026' };
+  const VERSION = { no: 14, date: '22 Aralık 2026' };
   const RELAY = 'https://learnb-relay.yemreyaman1.workers.dev/v1beta/';
   // Doğal sesler de aynı aracı sunucudan gelir; sunucu yalnızca kendi adresimizden ve geliştirme adresinden istek alır
   if (window.Speech && /^(emreyaman1\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) window.Speech.setServer(RELAY.replace('/v1beta/', '/tts'));
@@ -769,7 +789,7 @@
   if (darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
   let shownScreen = '', enterTimer = null;
   function setChrome({ top, dock = false, screen = 'page' }) {
-    const sp = SP(); if (sp) sp.stop(); // ekran değişirken süren okuma ya da dinleme kesilir
+    const sp = SP(); if (sp) { sp.stop(); sp.setCast(null); } // ekran değişirken süren okuma ya da dinleme kesilir
     document.documentElement.dataset.screen = screen;
     markAway();
     // Yeni bir ekrana geçildiyse giriş animasyonları oynar (aynı ekranın yeniden çizilmesi sayılmaz)
@@ -1067,10 +1087,10 @@
   const miaCard = html => push(h(`<div class="msg mia card-msg">${AV}${html}</div>`));
   const meSay = html => push(h(`<div class="msg me"><div class="bubble">${html}</div></div>`));
   let typingEl = null;
-  function showTyping() { hideTyping(); typingEl = miaSay('<span class="dots" aria-label="Mia yazıyor"><i></i><i></i><i></i></span>', 'typing'); mood('think'); }
-  function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; mood('idle'); } }
+  function showTyping() { hideTyping(); typingEl = miaSay('<span class="dots" aria-label="Yazıyor"><i></i><i></i><i></i></span>', 'typing'); mood('think'); talkState('düşünüyor…'); }
+  function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; mood('idle'); talkState(''); } }
   function scrollDown() { const m = $('#main'); requestAnimationFrame(() => m.scrollTo({ top: m.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' })); }
-  // speak: Ayarlar'da "Mia'nın mesajlarını otomatik oku" açıksa mesaj sesli okunur
+  // speak: sohbette karşıdaki kendiliğinden konuşur (başlıktaki hoparlörden ya da Ayarlar'dan kapatılabilir)
   function miaLine(en, tr, { speak = false, open = false } = {}) {
     const el = miaSay(`<p class="en big" data-en="${esc(en)}">${wordify(en)}</p>${sayHtml(en)}${tr ? `<button class="tr-toggle" type="button">${open ? 'Gizle' : 'Türkçesi'}</button><p class="tr"${open ? '' : ' hidden'}>${esc(tr)}</p>` : ''}`);
     const b = el.querySelector('.tr-toggle');
@@ -1112,7 +1132,11 @@
     if (delay) cueTimer = setTimeout(go, delay); else go();
   }
   // Mia konuşurken yüzünün ağzı oynar
-  document.addEventListener('learnb:talk', e => $$('#top .ava, #main .stage .ava, #main .done-screen > .ava').forEach(a => a.classList.toggle('talking', !!e.detail)));
+  const talkState = text => { const el = $('#top .talk-state'); if (el) el.textContent = text || el.dataset.topic; };
+  document.addEventListener('learnb:talk', e => {
+    $$('#top .ava, #main .stage .ava, #main .done-screen > .ava').forEach(a => a.classList.toggle('talking', !!e.detail));
+    talkState(e.detail ? 'konuşuyor…' : '');
+  });
 
   // Yeni derse başlarken Mia selam verir ve bir ısınma sorusu sorar; öğrenci yazar ya da söyler
   function warmUp(s) {
@@ -2029,11 +2053,11 @@ Answer in simple, friendly Turkish in at most 120 words. Give a short ${T.name} 
   // ---------- Sohbet ----------
   function chatRules(o) {
     const N = T.name, de = LANG === 'de';
-    return `You are ${o.name || 'Mia'}, a friendly ${N} tutor chatting by text with a Turkish learner whose level is ${o.level} (CEFR).
+    return `You are ${o.name || 'Mia'}, a friendly ${N} conversation partner for a Turkish learner whose level is ${o.level} (CEFR). This is a live face-to-face conversation: your "reply" is read aloud to the learner.
 Role-play. ${o.scene ? `Situation (in Turkish): ${o.scene} ` : ''}You play: ${o.role}.${o.warmup ? '\nThis is a one-turn warm-up right before the lesson: in "reply", react warmly to what they said in 1–2 very short sentences and say you will start the lesson now. Do not ask a new question.' : ''}${o.goal ? `\nThe learner's goal (in Turkish): ${o.goal}` : ''}${o.focus ? `\nThe learner has just studied: ${o.focus}\nGently create chances to use it.` : ''}${chatExtras(o)}
 For every learner message:
 1. Check their ${N}. If there is a real mistake (grammar, word choice, word order${de ? ', article, case, verb position' : ''} or spelling), write a minimally corrected version in "fixed": their whole message with only the wrong words changed, keeping every part that is already correct (greetings and names included). ${strict() ? `Also correct punctuation and capitalization (for example a missing full stop or question mark, ${de ? 'a noun written with a small letter' : 'a lowercase "i"'} or a lowercase first letter).` : 'Ignore punctuation and capitalization completely: never correct commas, full stops, question marks, apostrophes or capital letters, and keep the learner\'s own punctuation and capitals in "fixed".'}${de ? ' Writing ae, oe, ue or ss instead of ä, ö, ü or ß is never a mistake.' : ''} If there is no real mistake, "fixed" is null. If they write in Turkish, put a natural ${N} way to say it in "fixed".
-2. Stay in character and continue the conversation in ${N}: 1–2 short sentences of natural ${N} at ${o.level} level, usually ending with a question.${o.level === 'A1' ? '' : `
+2. Stay fully in character and continue the conversation in ${N}, the way a real person in this situation talks: first react to what they just said, then move the situation forward with small realistic details (names, times, prices, now and then a little complication). Use everyday spoken ${N}${de ? '' : ' with contractions'}, no lists, no emoji. 1–2 short sentences at ${o.level} level, usually ending with a question. Never break the scene: a waiter, receptionist or shop assistant talks only about what such a person would talk about, so ignore any interests, fields of study or target words that do not fit this situation.${o.level === 'A1' ? '' : `
 3. Only if "fixed" is null and the message has at least 4 words: when it is correct but sounds like simple A2/B1 ${N} or like a word-for-word translation from Turkish, put a clearly more natural B2/C1-level way to say the same thing in "upgrade"; otherwise "upgrade" is an empty string.`}
 Reply with only this JSON:
 {"fixed": string or null, "note": "if fixed: one short Turkish sentence explaining the main correction, wrapping ${N} words in **double asterisks**; otherwise an empty string", ${o.level === 'A1' ? '' : '"upgrade": "a B2/C1-level alternative or an empty string", '}"reply": "your ${N} reply", "reply_tr": "the Turkish translation of your reply"}`;
@@ -2041,11 +2065,12 @@ Reply with only this JSON:
   // Sohbet kurallarına eklenenler: bugünkü hedef kelimeler, son hatalar ve odak alanı (kısa tutulur)
   function chatExtras(o) {
     const left = (o.targets || []).filter(k => !(o.hit || {})[k]).map(k => S.vocab.words[k] && S.vocab.words[k].en).filter(Boolean);
-    return `${left.length ? `\nTARGET WORDS the learner is trying to use today: ${left.map(w => `"${w}"`).join(', ')}. Create natural chances for them (for example by asking questions whose natural answer uses them); never force them and do not explain them unless asked.` : ''}${mistakeBlock('chat')}${domainText('chat')}`;
+    return `${left.length ? `\nTARGET WORDS the learner is trying to use today: ${left.map(w => `"${w}"`).join(', ')}. Create natural chances for them (for example by asking questions whose natural answer uses them); never force them and do not explain them unless asked.` : ''}${mistakeBlock('chat')}${o.everyday ? '' : domainText('chat')}`;
   }
   async function chatSend(chat, text, after, again) {
     if (!again) { meSay(`<span class="en">${esc(text)}</span>`); sfx('send'); noteTargets(chat, text); }
-    setDock('<p class="dock-note">Mia yazıyor…</p>');
+    setDock(`<p class="dock-note">${esc(chat.o.name || 'Mia')} yazıyor…</p>`);
+    const sp = SP(); if (sp && !chat.inLesson) sp.stop();
     showTyping();
     const owner = chat.inLesson ? L : S.chat;
     const alive = () => (chat.inLesson ? L === owner && L.chat === chat : S.chat === chat && S.tab === 'chat');
@@ -2092,14 +2117,16 @@ Reply with only this JSON:
       setChrome({ top: topPage('Kiminle konuşalım?'), screen: 'chat' });
       const m = main(); m.className = 'main';
       m.innerHTML = `<div class="wrap chat-home">
-        <p class="lead">Birini seç, o rolde seninle ${T.tr} yazışsın. Hatalarını düzeltir, cevapların Türkçesini de görebilirsin. Seviyen: ${chatLevel()}.</p>
+        <p class="lead">Birini seç, karşında o kişi olarak ${T.tr} konuşsun. Yazabilir ya da mikrofona söyleyebilirsin. Hatalarını düzeltir, Türkçesini de görebilirsin. Seviyen: ${chatLevel()}.</p>
         ${topicGroups()}
       </div>`;
       $$('[data-topic]', m).forEach(b => b.onclick = () => startChat(b.dataset.topic));
       return;
     }
     const who = persona(S.chat.topic.id);
-    setChrome({ top: `<div class="wrap top-row">${backBtn('chat-exit')}${who.face(46)}<div class="top-title"><b>${esc(who.label || who.name)}</b><small>${esc(S.chat.topic.t)}</small></div></div>`, dock: true, screen: 'talk' });
+    const talkOn = !!(SP() && SP().on()), aloud = lsGet('learnb.ttsAuto') !== '0';
+    setChrome({ top: `<div class="wrap talk-head">${backBtn('chat-exit')}<div class="talk-who">${who.face(88)}<b>${esc(who.name)}</b><small class="talk-state" aria-live="polite" data-topic="${esc(S.chat.topic.t)}">${esc(S.chat.topic.t)}</small></div>${talkOn ? `<button class="icon-btn" type="button" data-act="chat-voice" aria-pressed="${aloud}" aria-label="Karşındakinin sesi">${aloud ? ICON.speaker : ICON.mute}</button>` : '<span class="talk-gap"></span>'}</div>`, dock: true, screen: 'talk' });
+    const sp = SP(); if (sp) sp.setCast(castOf(S.chat.topic.id));
     const m = main(); m.className = 'main';
     m.innerHTML = '';
     m.appendChild(S.chat.wrap);
@@ -2175,18 +2202,19 @@ Reply with only this JSON:
   }
   function startChat(id) {
     const topic = D.topics.find(t => t.id === id);
-    const targets = pickTargets();
+    const targets = pickTargets(), name = persona(id).name, named = t => String(t || '').replace(/\bMia\b/g, name);
+    const open = named(topic.open), openTr = named(topic.open_tr);
     S.chat = {
       topic, wrap: h('<div class="wrap thread-wrap"><div class="targets" hidden></div><div class="thread"></div></div>'),
-      o: { name: persona(id).name, role: topic.role.replace(/^Mia,/, persona(id).name + ','), level: chatLevel(), targets, hit: {} },
+      o: { name, role: topic.role.replace(/^Mia,/, name + ','), level: chatLevel(), targets, hit: {}, everyday: topic.group !== 'eng' && id !== 'free' },
       targets,
-      turns: [{ role: 'assistant', content: JSON.stringify({ fixed: null, note: '', reply: topic.open, reply_tr: topic.open_tr }) }],
+      turns: [{ role: 'assistant', content: JSON.stringify({ fixed: null, note: '', reply: open, reply_tr: openTr }) }],
       n: 0, inLesson: false
     };
     L = null;
     renderChat();
     renderTargets(S.chat);
-    miaLine(topic.open, topic.open_tr, { speak: true });
+    miaLine(open, openTr, { speak: true });
   }
 
   // ---------- Defter ----------
@@ -2570,7 +2598,7 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
     const mv = $('[data-x=miavoice]', el);
     if (mv) mv.onchange = e => { lsSet('learnb.miaVoice', e.target.checked ? null : '0'); toast(e.target.checked ? 'Mia derste sesli konuşacak.' : "Mia'nın sesi kapatıldı."); };
     const ta = $('[data-x=ttsauto]', el);
-    if (ta) ta.onchange = e => { lsSet('learnb.ttsAuto', e.target.checked ? '1' : null); toast(e.target.checked ? 'Mia\'nın mesajları sohbette otomatik okunacak.' : 'Otomatik okuma kapatıldı.'); };
+    if (ta) ta.onchange = e => { lsSet('learnb.ttsAuto', e.target.checked ? null : '0'); toast(e.target.checked ? 'Sohbette karşındaki sesli konuşacak.' : 'Otomatik konuşma kapatıldı.'); };
     const vb = $('[data-x=voice]', el);
     if (vb) vb.onclick = () => { closeSheet(); L = null; renderVoicePick(true); };
     const ac = $('[data-x=accent]', el);
@@ -2605,8 +2633,8 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
         <span><b>Sesli okuma (TTS)</b><small>Örnek cümlelerde, okuma metinlerinde, Mia'nın mesajlarında ve kelime kartlarında "Dinle" ve "Yavaş" düğmeleri çıkar. İngilizcede seçtiğin ses kullanılır (cümle, sese çevrilmek için Cloudflare'e gider); internet yoksa ya da günlük ücretsiz pay dolarsa telefonun sesi devreye girer.</small></span></label>
         <label class="switch"><input type="checkbox" data-x="miavoice" ${lsGet('learnb.miaVoice') === '0' ? '' : 'checked'}><span class="sw" aria-hidden="true"></span>
         <span><b>Mia derste sesli konuşsun</b><small>Derse başlarken selam verir, soru sorar, örnekleri tekrar ettirir ve cevaplarına sesle tepki verir.</small></span></label>
-        <label class="switch"><input type="checkbox" data-x="ttsauto" ${lsGet('learnb.ttsAuto') === '1' ? 'checked' : ''}><span class="sw" aria-hidden="true"></span>
-        <span><b>Sohbette Mia'nın mesajlarını otomatik oku</b><small>Mia yazdığı her cümleyi kendiliğinden sesli okur. Bazı telefonlar bunu ilk dokunuştan sonra açar.</small></span></label>
+        <label class="switch"><input type="checkbox" data-x="ttsauto" ${lsGet('learnb.ttsAuto') === '0' ? '' : 'checked'}><span class="sw" aria-hidden="true"></span>
+        <span><b>Sohbette karşındaki sesli konuşsun</b><small>Her cevabını kendiliğinden, o kişinin sesiyle söyler. Bazı telefonlar bunu ilk dokunuştan sonra açar.</small></span></label>
         ${s.canPick(LANG) ? `<div><p class="hint">İngilizce sesi: <b>${esc(voiceName())}</b></p><button class="btn ghost wide" type="button" data-x="voice">Sesi değiştir</button></div>` : ''}
         ${LANG === 'en' && (!s.canPick(LANG) || lsGet('learnb.voice') === 'device') ? `<div><label for="accent-sel" class="hint">İngilizce aksanı</label><select class="field" id="accent-sel" data-x="accent"><option value="us">Amerikan</option><option value="gb">İngiliz</option></select></div>` : ''}` : ''}
       ${s.canListen ? '<p class="hint">Yazı kutularının yanındaki mikrofon düğmesiyle konuşarak yazabilirsin. Tarayıcı ilk kullanımda mikrofon izni ister; konuştuklarını yazıya çevirmek için tarayıcının kendi hizmetini kullanır.</p>' : ''}</section>`;
@@ -2663,6 +2691,15 @@ Reply with only this JSON: {"base":"${T.base}","tr":"its Turkish meaning in this
     ask: askMode,
     'lesson-menu': lessonMenu,
     'chat-exit': () => { S.chat = null; renderChat(); },
+    'chat-voice': el => {
+      const on = lsGet('learnb.ttsAuto') === '0';
+      lsSet('learnb.ttsAuto', on ? null : '0');
+      const s = SP();
+      if (!on && s) s.stop();
+      el.innerHTML = on ? ICON.speaker : ICON.mute;
+      el.setAttribute('aria-pressed', String(on));
+      toast(on ? 'Karşındaki artık sesli konuşacak.' : 'Ses kapatıldı; "Dinle" ile yine dinleyebilirsin.');
+    },
     'mia-voice': el => {
       const on = lsGet('learnb.miaVoice') === '0';
       lsSet('learnb.miaVoice', on ? null : '0');

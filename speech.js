@@ -14,7 +14,7 @@
   // Ayarlar (Ayarlar penceresindeki anahtarlar): sesli okuma varsayılan açık, otomatik okuma varsayılan kapalı
   const prefs = {
     ttsOn: () => get('learnb.tts') !== '0',
-    auto: () => get('learnb.ttsAuto') === '1',
+    auto: () => get('learnb.ttsAuto') !== '0',
     accent: () => (get('learnb.accent') === 'gb' ? 'gb' : 'us')
   };
 
@@ -83,7 +83,10 @@
   let server = ''; // aracı sunucunun ses adresi (app.js verir)
   // '' = henüz seçilmedi, 'device' = cihazın kendi sesi
   const chosen = () => get('learnb.voice') || '';
-  const serverVoice = lang => (lang === 'en' && server && player ? VOICES.find(v => v.id === chosen()) || null : null);
+  // Sohbetteki kişinin sesi: { voice, male, pitch }. null ise kullanıcının seçtiği ses okur
+  let cast = null;
+  // "Telefonun kendi sesi" seçiliyse sohbette de sunucuya gidilmez
+  const serverVoice = lang => (lang === 'en' && server && player && chosen() !== 'device' ? VOICES.find(v => v.id === ((cast && cast.voice) || chosen())) || null : null);
 
   let token = 0, current = '', busy = false;
   // Mia'nın yüzü konuşurken oynasın diye başlama ve bitme haber verilir
@@ -168,6 +171,8 @@
     try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; }
   }
   // Dile uygun en iyi sesi seçer: istenen bölge önce, doğal/çevrimiçi sesler daha önce, robotik "espeak" en sonda
+  const MALE = /\b(male|david|mark|george|james|ryan|guy|daniel|alex|fred|stefan|conrad|killian|markus|yannick)\b/i;
+  const FEMALE = /\b(female|zira|hazel|susan|libby|sonia|jenny|aria|samantha|karen|moira|tessa|katja|hedda|anna|petra)\b/i;
   function pickVoice(lang) {
     const want = locales(lang).map(l => l.toLowerCase());
     let best = null, bestScore = -1;
@@ -180,6 +185,8 @@
       if (v.localService === false) s += 3;
       if (/espeak/i.test(v.name || '')) s -= 30;
       if (v.default) s += 1;
+      // Sohbetteki kişiye göre erkek ya da kadın sesi
+      if (cast && (cast.male ? MALE : FEMALE).test(v.name || '')) s += 25;
       if (s > bestScore) { best = v; bestScore = s; }
     });
     return best;
@@ -217,6 +224,7 @@
           u.lang = voice ? voice.lang : locales(lang)[0];
           if (voice) u.voice = voice;
           u.rate = rate;
+          if (cast) u.pitch = cast.pitch;
           if (n === 0) u.onstart = () => talking(true);
           if (n === parts.length - 1) u.onend = u.onerror = end;
           synth.speak(u);
@@ -339,6 +347,7 @@
     canListen: !!Rec,
     on: () => canSpeak() && prefs.ttsOn(),
     auto: () => canSpeak() && prefs.ttsOn() && prefs.auto(),
+    setCast: c => { cast = c || null; },
     speak, mia, phrase, toggle, listen, sample,
     voices: VOICES,
     setServer: url => { server = url; },
