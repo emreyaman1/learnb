@@ -167,7 +167,7 @@
     if (t.closest('[data-act=settings], [data-act=lang], [data-act=lesson-menu]')) return play('open');
     if (t.closest('[data-x=close], .sheet-back')) return play('close');
     if (t.closest('[data-start]')) return play('start');
-    if (t.closest('[data-level], [data-lang], [data-sub], [data-deck], .seg button')) return play('pick');
+    if (t.closest('[data-level], [data-lang], [data-sub], .choose button, .chips button')) return play('pick');
   });
   document.addEventListener('change', e => {
     const t = e.target;

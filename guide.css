@@ -1,90 +1,82 @@
-/* guide.css — phoneTip stilleri */
+/* guide.css — telefon rehberi. Renk ve yazı değişkenleri app.css'ten gelir */
 
-/* ===== phoneTip: Telefon rehberi ===== */
-/* Telefon çiziminde sayfa içeriğini temsil eden gri çizgiler */
-.kd-lines { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.kd-line { height: 6px; border-radius: 3px; background: var(--rule); }
 .pt-wrap { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; }
-.pt-back { position: absolute; inset: 0; background: var(--scrim); }
-.pt { position: relative; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--sheet); border-radius: 18px 18px 0 0; padding: 18px 20px calc(22px + env(safe-area-inset-bottom, 0px)) 20px; display: flex; flex-direction: column; gap: 16px; }
-@media (min-width: 700px) { .pt-wrap { align-items: center; } .pt { border-radius: 16px; } }
+.pt-back { position: absolute; inset: 0; background: var(--scrim); animation: fade .2s ease backwards; }
+.pt { position: relative; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; background: var(--sheet); color: var(--ink); border-radius: 20px 20px 0 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; animation: sheet .3s cubic-bezier(.2, .8, .3, 1) backwards; }
+:root[data-theme="dark"] .pt { background: #111113; }
+@media (min-width: 700px) { .pt-wrap { align-items: center; } .pt { border-radius: 20px; padding-inline: 26px; } }
 
-.pt-head { display: flex; justify-content: space-between; align-items: center; }
-.pt-head h2 { font: 700 20px/1.2 var(--f-display); margin: 0; }
-.pt-body { display: flex; gap: 20px; align-items: flex-start; }
-@media (max-width: 580px) { .pt-body { flex-direction: column; align-items: center; } }
+.pt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-right: -10px; }
+.pt-head h2 { font: 800 20px/1.25 var(--f-display); letter-spacing: -.02em; margin: 0; }
+.pt-body { display: flex; gap: 28px; align-items: center; }
+@media (max-width: 580px) { .pt-body { flex-direction: column; } }
 
-/* QR bölümü */
-.pt-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
-.pt-qr img { width: 168px; height: 168px; padding: 10px; background: #fff; border-radius: 10px; }
-.pt-qr-text { font-size: 13px; color: var(--ink-2); text-align: center; max-width: 200px; }
-.pt-qr-url { font-size: 12px; color: var(--ink-2); user-select: all; word-break: break-all; }
+/* QR bölümü (bilgisayarda) */
+.pt-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; width: 210px; }
+.pt-qr img { width: 190px; height: 190px; padding: 11px; background: #fff; border-radius: 12px; box-shadow: 0 0 0 2px var(--rule); }
+.pt-qr-text { font-size: 15.5px; line-height: 1.42; text-align: center; }
+.pt-qr-url { font-size: 13.5px; color: var(--ink-2); user-select: all; word-break: break-all; text-align: center; }
 
-/* Telefon animasyonu */
-.pt-phone-area { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.pt-seg { display: flex; gap: 4px; background: var(--rule-faint); padding: 4px; border-radius: 10px; align-self: stretch; }
-.pt-seg button { flex: 1; padding: 7px; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--ink-2); font-size: 14px; }
-.pt-seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); font-weight: 500; }
+/* Telefon çizimi ve altındaki adım */
+.pt-phone-area { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pt-seg { align-self: stretch; }
+.ph { position: relative; height: clamp(260px, 38vh, 380px); aspect-ratio: 1 / 2; border: 3px solid var(--ink); border-radius: 26px; background: var(--paper); overflow: hidden; flex: none; user-select: none; }
+.ph-screen { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--paper); }
+.ph-title { font: 700 11px/1.3 var(--f-display); margin: 0 0 6px; }
+.ph-desc { font-size: 16px; font-weight: 550; line-height: 1.42; text-align: center; min-height: 2.84em; max-width: 34ch; text-wrap: balance; }
+/* Sayfanın içeriğini temsil eden çizgiler */
+.kd-lines { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.kd-line { height: 6px; border-radius: 3px; background: var(--rule); }
 
-/* Telefon çerçevesi */
-.ph { position: relative; width: 190px; height: 380px; border: 3px solid var(--ink); border-radius: 28px; background: var(--paper); overflow: hidden; flex: none; user-select: none; }
-.ph-screen { position: absolute; inset: 3px; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; background: var(--paper); }
-
-/* Telefon içi elemanlar */
-.ph-bar { display: flex; align-items: center; height: 26px; padding: 0 10px; font-size: 10px; color: var(--ink-2); background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.ph-bar { display: flex; align-items: center; height: 30px; padding: 0 5px 0 12px; font-size: 10.5px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
 .ph-bar-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ph-bar-dots { flex: none; font-size: 14px; letter-spacing: -1px; }
-.ph-content { flex: 1; position: relative; overflow: hidden; padding: 8px; }
+.ph-bar-dots { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-size: 14px; color: var(--ink); }
+.ph-content { flex: 1; position: relative; overflow: hidden; padding: 12px; }
+.ph-safari-bar { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 12px; border-top: 1px solid var(--rule); }
+.ph-share-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: var(--ink); }
 
-/* Safari araç çubuğu */
-.ph-safari-bar { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 12px; background: var(--sheet); border-top: 1px solid var(--rule); }
-.ph-share-icon { color: var(--blue); font-size: 16px; cursor: pointer; }
+/* Dokunulacak yer seviye rengiyle işaretlenir */
+.ph[data-s="1"] .ph-bar-dots, .ph[data-s="1"] .ph-share-icon, .ph .hl { background: var(--field); color: #000; }
 
-/* Paylaş listesi */
-.ph-share-list { position: absolute; bottom: 0; left: 0; right: 0; background: var(--sheet); border-top: 1px solid var(--rule); border-radius: 10px 10px 0 0; padding: 6px 0; font-size: 10px; transform: translateY(100%); }
-.ph[data-s="2"] .ph-share-list { transform: translateY(0); }
-.ph-share-item { display: flex; align-items: center; gap: 8px; padding: 7px 12px; color: var(--ink); }
-.ph-share-item.hl { color: var(--blue); font-weight: 600; }
-
-/* Menü (Android) */
-.ph-menu { position: absolute; top: 26px; right: 4px; width: 55%; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); padding: 4px 0; font-size: 10px; opacity: 0; pointer-events: none; }
+/* Paylaş listesi (iPhone) ve menü (Android) */
+.ph-share-list { position: absolute; inset: auto 0 0; background: var(--sheet); border-top: 1px solid var(--rule); border-radius: 12px 12px 0 0; padding: 6px 0; font-size: 10.5px; transform: translateY(100%); transition: transform .3s ease; }
+.ph[data-s="2"] .ph-share-list { transform: none; }
+.ph-share-item { padding: 7px 12px; }
+.ph-menu { position: absolute; top: 4px; right: 4px; width: 74%; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 10.5px; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
 .ph[data-s="2"] .ph-menu { opacity: 1; }
-.ph-menu-item { padding: 6px 10px; color: var(--ink-2); }
-.ph-menu-item.hl { color: var(--blue); font-weight: 600; }
+.ph-menu-item { padding: 6px 10px; white-space: nowrap; }
+.ph .hl { font-weight: 700; }
 
-/* Ekleme onay ekranı */
-.ph-confirm { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; }
-.ph-confirm img { width: 36px; height: 36px; border-radius: 8px; }
-.ph-confirm-name { font: 600 11px/1.2 var(--f-display); }
-.ph-confirm-btns { display: flex; gap: 8px; margin-top: 6px; }
-.ph-confirm-btn { padding: 4px 14px; border-radius: 6px; font-size: 10px; font-weight: 500; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); }
-.ph-confirm-btn.primary { background: var(--blue); color: var(--on-blue); border-color: transparent; }
+/* Onay */
+.ph-confirm { display: flex; flex-direction: column; align-items: center; gap: 7px; padding-top: 22px; }
+.ph-confirm img { width: 44px; height: 44px; border-radius: 10px; }
+.ph-confirm-name { font: 700 12px/1.2 var(--f-display); }
+.ph-confirm-btns { display: flex; gap: 8px; margin-top: 8px; }
+.ph-confirm.ios { padding-top: 0; }
+.ph-confirm.ios .ph-confirm-btns { align-self: stretch; justify-content: space-between; margin: -4px -4px 14px; }
+.ph-confirm.ios .ph-confirm-btn:not(.primary) { box-shadow: none; padding-inline: 6px; color: var(--ink-2); }
+.ph-confirm-btn { padding: 6px 14px; border-radius: 8px; font-size: 10.5px; font-weight: 650; box-shadow: inset 0 0 0 1px var(--rule); }
+.ph-confirm-btn.primary { background: var(--field); color: #000; box-shadow: none; }
 
 /* Ana ekran */
-.ph-homescreen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px 8px; justify-items: center; }
-.ph-hs-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--rule); }
+.ph-homescreen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; padding: 14px 0; justify-items: center; }
+.ph-hs-icon { width: 26px; height: 26px; border-radius: 7px; background: var(--rule); }
 .ph-hs-icon.lb { background: none; }
-.ph-hs-icon.lb img { width: 100%; height: 100%; border-radius: 7px; }
-
-/* Learnb ikon animasyonu */
+.ph-hs-icon.lb img { display: block; width: 100%; height: 100%; border-radius: 7px; }
 .ph[data-s="4"] .ph-hs-icon.lb { animation: ph-icon-pop .5s .3s both; }
 @keyframes ph-icon-pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
-/* Parmak izi */
-.ph-finger { position: absolute; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 12%, transparent); pointer-events: none; z-index: 5; opacity: 0; }
+/* Parmak */
+.ph-finger { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: inset 0 0 0 2px var(--ink); pointer-events: none; z-index: 5; opacity: 0; }
+.ph-finger.go { transition: left .8s ease, top .8s ease, opacity .3s, scale .15s; }
+.ph-finger.on { opacity: .75; }
+.ph-finger.tap { scale: .72; opacity: 1; }
 
-.ph-desc { font-size: 13px; color: var(--ink-2); text-align: center; min-height: 36px; line-height: 1.4; }
+.pt-hints { display: grid; gap: 6px; }
+.pt-footer { display: flex; gap: 10px; }
+.pt-footer .btn.grow { flex-basis: 100px; }
 
-/* Notlar */
-.pt-hints { display: flex; flex-direction: column; gap: 6px; }
-
-/* Alt butonlar */
-.pt-footer { display: flex; gap: 10px; flex-wrap: wrap; }
-
-/* PWA düğmesi */
-.pt-install { margin-bottom: 4px; }
-
-/* Animasyon devre dışı */
 @media (prefers-reduced-motion: reduce) {
-  .ph-finger, .ph-hs-icon.lb { animation: none !important; }
+  .pt, .pt-back, .ph .ph-hs-icon.lb { animation: none; }
+  .ph-share-list, .ph-menu { transition: none; }
 }

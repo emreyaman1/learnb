@@ -28,7 +28,7 @@
   });
 
   // ---------- SVG'ler ----------
-  var SHARE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  var SHARE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4M12 3v12M8 7l4-4 4 4"/></svg>';
 
   // ---------- Telefon rehberi (phoneTip) ----------
@@ -92,7 +92,7 @@
 
     // Sekme: iPhone / Android
     var activeTab = ios ? 'iphone' : 'android';
-    var seg = h('<div class="pt-seg">' +
+    var seg = h('<div class="choose pt-seg" role="group" aria-label="Telefonun">' +
       '<button type="button" aria-pressed="' + (activeTab === 'iphone') + '">iPhone</button>' +
       '<button type="button" aria-pressed="' + (activeTab === 'android') + '">Android</button></div>');
     phoneArea.appendChild(seg);
@@ -136,19 +136,19 @@
       if (isIphone) {
         // Safari benzeri
         screen.innerHTML = '<div class="ph-content">' +
-          '<div style="font:600 10px/1.3 var(--f-display);margin:0 0 4px">Learnb</div>' +
+          '<div class="ph-title">Learnb</div>' +
           '<div class="kd-lines"><div class="kd-line" style="width:80%"></div><div class="kd-line" style="width:55%"></div></div>' +
           '<div class="ph-share-list">' +
           '<div class="ph-share-item">Kopyala</div>' +
           '<div class="ph-share-item">Okuma Listesine Ekle</div>' +
-          '<div class="ph-share-item hl">\u2795 Ana Ekrana Ekle</div></div>' +
+          '<div class="ph-share-item hl">Ana Ekrana Ekle</div></div>' +
           '</div>' +
           '<div class="ph-safari-bar"><span></span><span class="ph-share-icon">' + SHARE_SVG + '</span></div>';
       } else {
         // Chrome benzeri
         screen.innerHTML = '<div class="ph-bar"><span class="ph-bar-url">learnb</span><span class="ph-bar-dots">\u22ee</span></div>' +
           '<div class="ph-content">' +
-          '<div style="font:600 10px/1.3 var(--f-display);margin:0 0 4px">Learnb</div>' +
+          '<div class="ph-title">Learnb</div>' +
           '<div class="kd-lines"><div class="kd-line" style="width:80%"></div><div class="kd-line" style="width:55%"></div></div>' +
           '<div class="ph-menu">' +
           '<div class="ph-menu-item">Yeni sekme</div>' +
@@ -172,14 +172,10 @@
         var content = phone.querySelector('.ph-content');
         if (idx === 2) {
           // Onay ekranı
-          content.innerHTML = '<div class="ph-confirm">' +
-            '<img src="icons/icon-192.png" alt="Learnb" width="36" height="36">' +
-            '<div class="ph-confirm-name">Learnb</div>' +
-            '<div class="ph-confirm-btns">' +
-            (isIphone
-              ? '<span></span><span class="ph-confirm-btn primary">Ekle</span>'
-              : '<span class="ph-confirm-btn">İptal</span><span class="ph-confirm-btn primary">Ekle</span>') +
-            '</div></div>';
+          // Düğmeler iPhone'da pencerenin üstünde (Ekle sağda), Android'de simgenin altında durur
+          var btns = '<div class="ph-confirm-btns"><span class="ph-confirm-btn">' + (isIphone ? 'Vazgeç' : 'İptal') + '</span><span class="ph-confirm-btn primary">Ekle</span></div>';
+          var app = '<img src="icons/icon-192.png" alt="" width="44" height="44"><div class="ph-confirm-name">Learnb</div>';
+          content.innerHTML = '<div class="ph-confirm' + (isIphone ? ' ios' : '') + '">' + (isIphone ? btns + app : app + btns) + '</div>';
           // Gizle: menü/liste
           var menu = phone.querySelector('.ph-menu');
           var list = phone.querySelector('.ph-share-list');
@@ -203,58 +199,41 @@
         if (idx < 3) {
           animateFinger(phone, finger, idx, isIphone);
         } else {
-          finger.style.opacity = '0';
+          finger.classList.remove('on', 'tap');
         }
       }
 
       // İlk sahne
       descEl.textContent = scenes[0].desc;
-      if (0 < 3) animateFinger(phone, finger, 0, isIphone);
+      animateFinger(phone, finger, 0, isIphone);
 
       phoneTimer = setInterval(function () {
         if (!wrap.isConnected) { clearInterval(phoneTimer); phoneTimer = null; return; }
         if (document.hidden) return;
-        setScene((phoneStep + 1) % 4);
-      }, 3000);
+        // Son sahne telefonun içini değiştirdiği için başa dönerken çizim yeniden kurulur
+        if (phoneStep === 3) buildPhone(); else setScene(phoneStep + 1);
+      }, 3600);
     }
 
+    // Parmak, o adımda dokunulacak öğenin tam üstüne gider
     function animateFinger(phone, finger, idx, isIphone) {
-      // Parmak hedef konumları (yaklaşık yüzde)
-      var targets;
-      if (isIphone) {
-        targets = [
-          { x: 78, y: 92 },  // Paylaş simgesi
-          { x: 50, y: 82 },  // Ana Ekrana Ekle
-          { x: 80, y: 20 }   // Ekle
-        ];
-      } else {
-        targets = [
-          { x: 85, y: 12 },  // üç nokta
-          { x: 70, y: 55 },  // Ana ekrana ekle
-          { x: 68, y: 56 }   // Ekle
-        ];
-      }
-      var t = targets[idx];
-      finger.style.opacity = '0';
+      var target = [isIphone ? '.ph-share-icon' : '.ph-bar-dots', '.hl', '.ph-confirm-btn.primary'][idx];
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      finger.className = 'ph-finger';
       finger.style.left = '50%';
-      finger.style.top = '50%';
-      // Kısa gecikme ile hedefe kaydir
+      finger.style.top = '62%';
       setTimeout(function () {
-        finger.style.transition = 'left .8s ease, top .8s ease, opacity .3s';
-        finger.style.opacity = '0.5';
-        finger.style.left = t.x + '%';
-        finger.style.top = t.y + '%';
-      }, 200);
-      // Dokunma efekti
-      setTimeout(function () {
-        finger.style.opacity = '0.8';
-        finger.style.transform = 'scale(1.15)';
-      }, 1200);
-      setTimeout(function () {
-        finger.style.opacity = '0';
-        finger.style.transform = 'scale(1)';
-        finger.style.transition = 'none';
-      }, 1800);
+        var el = phone.isConnected && phone.querySelector(target);
+        if (!el) return;
+        var a = phone.getBoundingClientRect(), b = el.getBoundingClientRect();
+        if (!still) finger.className = 'ph-finger go';
+        // Yazılı düğmelerde sağ uca konur ki okunacak yazıyı kapatmasın
+        finger.style.left = (b.left - a.left - phone.clientLeft + b.width * (b.width > 34 ? 0.88 : 0.5)) + 'px';
+        finger.style.top = (b.top - a.top - phone.clientTop + b.height / 2) + 'px';
+        finger.classList.add('on');
+      }, 500);
+      setTimeout(function () { finger.classList.add('tap'); }, 1500);
+      setTimeout(function () { finger.classList.remove('on', 'tap'); }, 2300);
     }
 
     // Sekme değişimi
